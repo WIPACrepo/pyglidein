@@ -4,7 +4,7 @@
 #SBATCH -q shared_overrun
 #SBATCH -t 24:00:00
 # overrun requires --time-min, and slurm may grant less than -t if that lets us backfill
-#SBATCH --time-min=12:00:00
+#SBATCH --time-min=04:00:00
 # preempt mode is REQUEUE, so without this a preempted task is cancelled instead of re-queued
 #SBATCH --requeue
 # keep earlier attempts' logs across requeues
@@ -30,7 +30,7 @@ export GPUS=CUDA0
 
 # for some reason SLURM_JOB_END_TIME seems to reflect the minimum rather than the actually granted time
 # so for now we're just defaulting to that until i find a way to grab the full scheduled time
-export ACCEPT_JOBS_FOR_HOURS=12
+export ACCEPT_JOBS_FOR_HOURS=4
 echo "accept_jobs start=${SLURM_JOB_START_TIME:-unset} end=${SLURM_JOB_END_TIME:-unset} ACCEPT_JOBS_FOR_HOURS=$ACCEPT_JOBS_FOR_HOURS"
 
 # idle costs nothing here, so keep the slot warm to catch demand spikes
