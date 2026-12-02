@@ -27,7 +27,9 @@ find "$HOME/glideins/out" -type f -mtime +7 -delete
 # a backlog queued up. a submit may fail: the paid qos has no allocation left and overrun
 # is only legal once it is gone, so both are expected outcomes.
 pending=$(squeue -u "$USER" -h -t PENDING -o '%j')
-for config in perlmutter_gpu_shared perlmutter_gpu_overrun perlmutter_cpu_overrun; do
+for config in perlmutter_gpu_shared \
+              perlmutter_gpu_overrun_4h perlmutter_gpu_overrun_8h \
+              perlmutter_cpu_overrun_4h perlmutter_cpu_overrun_8h; do
     echo "$pending" | grep -q "$config" \
         || sbatch "$HOME/glideins/pyglidein2/configs/$config.slurm"
 done

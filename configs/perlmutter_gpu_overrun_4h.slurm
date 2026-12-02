@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH -A m1093
-#SBATCH -C cpu
+#SBATCH -A m1093_g
+#SBATCH -C gpu
 #SBATCH -q shared_overrun
 #SBATCH -t 24:00:00
 # overrun requires --time-min, and slurm may grant less than -t if that lets us backfill
@@ -9,24 +9,24 @@
 #SBATCH --requeue
 # keep earlier attempts' logs across requeues
 #SBATCH --open-mode=append
-#SBATCH -J perlmutter_cpu_overrun
+#SBATCH -J perlmutter_gpu_overrun_4h
 #SBATCH -n 1
 #SBATCH --ntasks-per-node=1
-# memory and cores are coupled here (MemoryPerCpu=1952), so --mem=7600 is what buys 2
-# physical cores. asking for 8000 would silently cost 3.
-#SBATCH -c 4
-#SBATCH --mem=7600
+#SBATCH -c 32
+#SBATCH --gpus-per-node=1
+#SBATCH --gpu-bind=none
 # no throttle, take whatever they give us
-#SBATCH --array=0-1000
+#SBATCH --array=0-200
 #SBATCH --output=/global/homes/i/icecubed/glideins/out/%A.%a.out
 #SBATCH --error=/global/homes/i/icecubed/glideins/out/%A.%a.err
 #SBATCH --module=cvmfs
 
 module purge
 
-export MEMORY=7000
-export CPUS=2
-export GPUS=0
+# slurm seems to allocate mem=57472M in reality, as opposed to the nominal 64GB
+export MEMORY=57000
+export CPUS=16
+export GPUS=CUDA0
 
 # for some reason SLURM_JOB_END_TIME seems to reflect the minimum rather than the actually granted time
 # so for now we're just defaulting to that until i find a way to grab the full scheduled time
@@ -53,5 +53,9 @@ cd $LOCAL_DIR
 
 cp $HOME/glideins/pyglidein2/pyglidein/glidein_start.sh .
 
+
+echo "SLURM_JOB_GPUS=$SLURM_JOB_GPUS"
+echo "nproc=$(nproc)"
+nvidia-smi -L
 
 ./glidein_start.sh
