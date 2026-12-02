@@ -62,8 +62,9 @@ login: `perlmutter.nersc.gov` (password + otp once, then a 24h sshproxy cert)
 
 - for nersc we use the shared `icecubed` account rather than personal accounts. it also uses `sshproxy` to generate temporary certs for logging in over ssh. 
 - the allocation is small, so the array is small and rate limited on purpose to make sure we don't blow through it all at once. gpu and cpu are separate allocations and separate queues.
-- we also run two unthrottled arrays on the `overrun` qos, one gpu and one cpu. it only admits a project once its allocation is spent, so these are free and lowest priority. any capacity we get from them is a bonus.
-- overrun jobs must pass `--time-min`, and slurm may grant less than `-t` to make a job fit sooner. the configs derive `ACCEPT_JOBS_FOR_HOURS` from `SLURM_JOB_END_TIME` and log the inputs they used.
+- we also run unthrottled gpu arrays on the `overrun` qos, at a 4h and an 8h `--time-min`. these only work once the allocation is spent. any capacity we get from them is a bonus.
+- overrun jobs must pass `--time-min`, which is a floor rather than a cap: slurm will grant more if there is room, and it may grant less than `-t` to make a job fit sooner. nothing in the environment reports the granted value (at least that i could find), so the configs just set `ACCEPT_JOBS_FOR_HOURS` to the minimum. it is the only lifetime slurm guarantees.
+- we tried cpu overrun too and dropped it. it had very low utilisatilisation / match rate and the gpu slots already absorb short cpu-only work on spare cores anyway. the configs are in `configs/unused_configs/` if we ever want to run those again.
 
 ### TACC Stampede3
 
